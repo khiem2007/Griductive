@@ -1,4 +1,4 @@
-"""Proof-based deductions using only public knowledge and SAT queries."""
+"""Suy luận chứng minh từ tri thức công khai và truy vấn SAT."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from solver.encoder import Encoder, build_kb
 
 @dataclass(frozen=True)
 class Hint:
-    """A proved verdict using public knowledge only."""
+    """Kết luận được chứng minh chỉ bằng tri thức công khai."""
 
     cell: str
     verdict: Verdict
@@ -23,7 +23,7 @@ class Hint:
 
 @dataclass(frozen=True)
 class SatQuery:
-    """One SAT query recorded as SAT, UNSAT, or TIMEOUT."""
+    """Một truy vấn được ghi nhận là SAT, UNSAT hoặc TIMEOUT."""
 
     literal: int | None
     result: str
@@ -31,7 +31,7 @@ class SatQuery:
 
 @dataclass(frozen=True)
 class TraceStep:
-    """One accepted no-guess deduction, with its public premises and queries."""
+    """Một bước suy luận được chấp nhận cùng tiền đề công khai và các truy vấn."""
 
     step: int
     active_clue_ids: tuple[str, ...]
@@ -42,7 +42,7 @@ class TraceStep:
 
 
 class UniquenessStatus(str, Enum):
-    """Possible outcomes of a complete-clue uniqueness check."""
+    """Các kết quả kiểm tra nghiệm duy nhất của toàn bộ manh mối."""
 
     UNIQUE = "UNIQUE"
     MULTIPLE = "MULTIPLE"
@@ -52,7 +52,7 @@ class UniquenessStatus(str, Enum):
 
 @dataclass(frozen=True)
 class UniquenessResult:
-    """Uniqueness outcome and up to two primary assignments."""
+    """Kết quả kiểm tra nghiệm duy nhất và tối đa hai phép gán biến chính."""
 
     status: UniquenessStatus
     first_solution: dict[str, bool] | None = None
@@ -60,10 +60,10 @@ class UniquenessResult:
 
 
 class LogicAgent:
-    """Prove verdicts by testing both polarities against public CNF.
+    """Chứng minh kết luận bằng cách thử hai giả định đối nhau trên CNF công khai.
 
-    ``deadline`` is an optional absolute time.monotonic() timestamp shared by
-    all SAT calls, including calls made during an automatic run.
+    ``deadline`` là mốc tuyệt đối theo time.monotonic(), được dùng chung
+    cho mọi lần gọi SAT, kể cả khi chạy tự động.
     """
 
     def __init__(self, deadline: float | None = None) -> None:
@@ -73,7 +73,7 @@ class LogicAgent:
     def _classify_cells(
         self, state: PublicState, cells: Iterable[str]
     ) -> Iterator[tuple[str, Verdict, tuple[SatQuery, ...]]]:
-        """Classify requested cells lazily, sharing one KB and recording queries."""
+        """Phân loại các ô theo yêu cầu, dùng chung một KB và ghi lại truy vấn."""
 
         encoder = Encoder(state.size)
         kb = build_kb(state)
@@ -82,7 +82,7 @@ class LogicAgent:
             variable = encoder.var_of(cell)
             queries: list[SatQuery] = []
             outcomes: list[bool] = []
-            # Test both statuses against public knowledge to establish entailment.
+            # Thử cả hai trạng thái trên tri thức công khai để kiểm tra hệ quả logic.
             for literal in (variable, -variable):
                 result = solve(clauses, kb.num_vars, (literal,), self.deadline)
                 if result.timed_out or result.satisfiable is None:
@@ -106,13 +106,13 @@ class LogicAgent:
             yield cell, verdict, tuple(queries)
 
     def classify(self, state: PublicState, cell: str) -> Verdict:
-        """Return a forced status, UNKNOWN, INCONSISTENT, or TIMEOUT."""
+        """Trả về trạng thái bắt buộc, UNKNOWN, INCONSISTENT hoặc TIMEOUT."""
 
         _, verdict, _ = next(self._classify_cells(state, (cell,)))
         return verdict
 
     def judge(self, state: PublicState, cell: str, claimed: Verdict) -> MoveResult:
-        """Accept only entailed claims, distinguishing contradiction and timeout."""
+        """Chấp nhận phán đoán được suy ra, phân biệt mâu thuẫn và quá thời hạn."""
 
         if claimed not in {Verdict.CRIMINAL, Verdict.INNOCENT}:
             raise ValueError("claimed verdict must be CRIMINAL or INNOCENT")
@@ -133,7 +133,7 @@ class LogicAgent:
             return MoveResult.CONTRADICTED
 
     def hint(self, state: PublicState) -> Hint | None:
-        """Return the first forced hidden cell, or None when no proof is found."""
+        """Trả về ô úp đầu tiên có trạng thái bắt buộc, hoặc None nếu chưa chứng minh được."""
 
         forced = self.next_forced(state)
         if forced is not None:
@@ -142,7 +142,7 @@ class LogicAgent:
             return None
 
     def next_forced(self, state: PublicState) -> tuple[str, Verdict] | None:
-        """Return the first forced hidden cell in row-major order."""
+        """Trả về ô úp đầu tiên có trạng thái bắt buộc theo thứ tự hàng."""
 
         cells = (c for c in cell_ids(state.size) if c not in state.revealed)
         for cell, verdict, _ in self._classify_cells(state, cells):
@@ -153,14 +153,14 @@ class LogicAgent:
         return None
 
     def classify_all(self, state: PublicState) -> dict[str, Verdict]:
-        """Classify all hidden cells against the same public knowledge base."""
+        """Phân loại mọi ô úp bằng cùng một cơ sở tri thức công khai."""
 
         cells = (c for c in cell_ids(state.size) if c not in state.revealed)
         return {cell: verdict
                 for cell, verdict, _ in self._classify_cells(state, cells)}
 
     def step(self, game: GameInterface) -> TraceStep | None:
-        """Submit one proved move and record it only if the game accepts it."""
+        """Gửi một nước đi đã chứng minh và ghi lại khi trò chơi chấp nhận."""
 
         before = game.get_public_state()
         cells = (c for c in cell_ids(before.size) if c not in before.revealed)
@@ -193,7 +193,7 @@ class LogicAgent:
         )
 
     def run(self, game: GameInterface) -> tuple[TraceStep, ...]:
-        """Reveal proved cells until completed, stalled, rejected, or timed out."""
+        """Mở các ô đã chứng minh đến khi hoàn thành, bế tắc, bị từ chối hoặc quá hạn."""
 
         trace: list[TraceStep] = []
         while True:
@@ -207,7 +207,7 @@ class LogicAgent:
 def check_uniqueness(
     size: int, clues: Sequence[Clue], *, deadline: float | None = None
 ) -> UniquenessResult:
-    """Find up to two distinct primary models, ignoring auxiliary assignments."""
+    """Tìm tối đa hai mô hình khác nhau trên các biến chính."""
 
     encoder = Encoder(size)
     clauses: list[list[int]] = []

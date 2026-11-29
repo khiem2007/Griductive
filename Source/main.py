@@ -25,7 +25,7 @@ def _parse_args() -> argparse.Namespace:
 def create_app(
     initial_path: Path | None = None, puzzle_directory: Path | None = None
 ) -> GriductiveApp:
-    """Wire lazy level discovery and validated loading without exposing answers."""
+    """Kết nối việc tìm tên màn với bộ nạp có kiểm tra qua trạng thái công khai."""
 
     directory = (
         puzzle_directory if puzzle_directory is not None
@@ -50,7 +50,7 @@ def create_app(
         source = Path(path)
         if not source.is_file():
             raise ValueError("Không tìm thấy file. Hãy chọn màn khác hoặc kiểm tra đường dẫn.")
-        # Validate completely before replacing the current game.
+        # Kiểm tra đầy đủ trước khi thay ván chơi hiện tại.
         engine.load(load_puzzle(source))
 
     def load_level(name: str) -> None:

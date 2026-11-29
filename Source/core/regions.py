@@ -1,4 +1,4 @@
-"""Region resolution, direct clue semantics, and clue descriptions."""
+"""Xác định vùng, đánh giá ngữ nghĩa trực tiếp và mô tả manh mối."""
 
 from __future__ import annotations
 
@@ -13,21 +13,21 @@ _COMPARE_OPERATORS = frozenset({">", ">=", "=", "<=", "<"})
 
 
 def validate_size(size: int) -> None:
-    """Validate a supported square board size."""
+    """Kiểm tra kích thước bàn cờ vuông được hỗ trợ."""
 
     if not isinstance(size, int) or isinstance(size, bool) or size not in {3, 4, 5}:
         raise ValueError("size must be one of 3, 4, or 5")
 
 
 def cell_ids(size: int) -> list[str]:
-    """Return every cell ID in deterministic row-major order."""
+    """Trả về ID mọi ô theo thứ tự hàng xác định."""
 
     validate_size(size)
     return [f"{chr(65 + col)}{row}" for row in range(1, size + 1) for col in range(size)]
 
 
 def cell_coordinates(cell_id: str, size: int) -> tuple[int, int]:
-    """Return zero-based row and column coordinates for a valid cell ID."""
+    """Trả về tọa độ hàng và cột bắt đầu từ 0 của ID ô hợp lệ."""
 
     validate_size(size)
     if not isinstance(cell_id, str):
@@ -43,7 +43,7 @@ def cell_coordinates(cell_id: str, size: int) -> tuple[int, int]:
 
 
 def resolve_region(region: Region, size: int) -> list[str]:
-    """Resolve a validated region expression to row-major cell IDs."""
+    """Chuyển biểu thức vùng hợp lệ thành các ID ô theo thứ tự hàng."""
 
     validate_size(size)
     ordered = cell_ids(size)
@@ -95,7 +95,7 @@ def resolve_region(region: Region, size: int) -> list[str]:
 
 
 def validate_clue(clue: Clue, size: int) -> None:
-    """Validate all parameters and cell references of a clue."""
+    """Kiểm tra mọi tham số và tham chiếu ô của manh mối."""
 
     validate_size(size)
     if not isinstance(clue, Clue):
@@ -162,7 +162,7 @@ def _validate_assignment(assignment: Mapping[str, bool], size: int) -> None:
 def evaluate_clue_directly(
     clue: Clue, assignment: Mapping[str, bool], size: int
 ) -> bool:
-    """Evaluate clue semantics directly without using a CNF encoder."""
+    """Đánh giá ngữ nghĩa manh mối trực tiếp bằng phép gán được cung cấp."""
 
     validate_clue(clue, size)
     _validate_assignment(assignment, size)
@@ -216,7 +216,7 @@ def _describe_region(region: Region) -> str:
 
 
 def describe_clue(clue: Clue) -> str:
-    """Return concise natural-language text suitable for the GUI."""
+    """Trả về mô tả ngôn ngữ tự nhiên ngắn gọn phù hợp với giao diện."""
 
     if clue.type is ClueType.FACT:
         status = clue.status.value.lower() if clue.status else "unknown"
@@ -255,7 +255,7 @@ def _region_anchor_cells(region: Region, size: int) -> set[str]:
 
 
 def clue_cells(clue: Clue, size: int) -> set[str]:
-    """Return every cell referenced directly or counted by a clue."""
+    """Trả về mọi ô được manh mối tham chiếu trực tiếp hoặc đưa vào phép đếm."""
 
     validate_clue(clue, size)
     if clue.type is ClueType.FACT:

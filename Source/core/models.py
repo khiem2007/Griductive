@@ -1,4 +1,4 @@
-"""Typed data models and JSON loading for Griductive puzzles."""
+"""Mô hình dữ liệu có kiểu và chức năng nạp puzzle Griductive từ JSON."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any, Mapping, Protocol
 
 
 class Verdict(str, Enum):
-    """A logical classification returned by the agent."""
+    """Kết quả phân loại logic do tác tử trả về."""
 
     CRIMINAL = "CRIMINAL"
     INNOCENT = "INNOCENT"
@@ -20,7 +20,7 @@ class Verdict(str, Enum):
 
 
 class MoveResult(str, Enum):
-    """The result of submitting a verdict to the game engine."""
+    """Kết quả gửi kết luận đến bộ máy trò chơi."""
 
     ACCEPTED = "ACCEPTED"
     NOT_PROVABLE = "NOT_PROVABLE"
@@ -31,7 +31,7 @@ class MoveResult(str, Enum):
 
 
 class ManualResult(str, Enum):
-    """Feedback from answer checking in manual practice mode."""
+    """Phản hồi kiểm tra đáp án trong chế độ luyện tập thủ công."""
 
     CORRECT = "CORRECT"
     WRONG = "WRONG"
@@ -39,7 +39,7 @@ class ManualResult(str, Enum):
 
 
 class ClueType(str, Enum):
-    """Supported structured clue templates."""
+    """Các mẫu manh mối có cấu trúc được hỗ trợ."""
 
     FACT = "FACT"
     SAME = "SAME"
@@ -52,7 +52,7 @@ class ClueType(str, Enum):
 
 
 class RegionType(str, Enum):
-    """Supported region expressions."""
+    """Các biểu thức vùng được hỗ trợ."""
 
     ROW = "ROW"
     COL = "COL"
@@ -64,7 +64,7 @@ class RegionType(str, Enum):
 
 @dataclass(frozen=True)
 class Region:
-    """A validated, structured description of a group of cells."""
+    """Mô tả có cấu trúc của một nhóm ô đã được kiểm tra hợp lệ."""
 
     type: RegionType
     index: int | None = None
@@ -76,7 +76,7 @@ class Region:
 
 @dataclass(frozen=True)
 class Clue:
-    """A structured Griductive clue."""
+    """Manh mối Griductive có cấu trúc."""
 
     id: str
     type: ClueType
@@ -93,7 +93,7 @@ class Clue:
 
 @dataclass(frozen=True)
 class Cell:
-    """Complete private data for one puzzle card."""
+    """Toàn bộ dữ liệu riêng của một thẻ trong puzzle."""
 
     id: str
     name: str
@@ -105,7 +105,7 @@ class Cell:
 
 @dataclass(frozen=True)
 class PublicState:
-    """The only game information visible to the solver and GUI."""
+    """Thông tin trò chơi được cung cấp cho bộ giải và giao diện."""
 
     size: int
     names: dict[str, str]
@@ -115,35 +115,35 @@ class PublicState:
 
 @dataclass(frozen=True)
 class Puzzle:
-    """A complete puzzle, including its private solution and all clues."""
+    """Puzzle đầy đủ, gồm đáp án riêng và toàn bộ manh mối."""
 
     size: int
     cells: tuple[Cell, ...]
 
     @property
     def solution(self) -> dict[str, bool]:
-        """Return the stored complete solution as Boolean cell values."""
+        """Trả về đáp án đầy đủ đã lưu dưới dạng giá trị Boolean của từng ô."""
 
         return {cell.id: cell.status is Verdict.CRIMINAL for cell in self.cells}
 
 
 class Referee(Protocol):
-    """Protocol used by the engine to validate a claimed verdict."""
+    """Giao thức để bộ máy trò chơi kiểm chứng một phán đoán."""
 
     def judge(
         self, state: PublicState, cell: str, claimed: Verdict
     ) -> MoveResult:
-        """Judge a claim using public knowledge only."""
+        """Kiểm chứng phán đoán chỉ bằng tri thức công khai."""
 
 
 class GameInterface(Protocol):
-    """Minimal game interface available to an automatic agent."""
+    """Giao diện trò chơi tối thiểu dành cho tác tử tự động."""
 
     def get_public_state(self) -> PublicState:
-        """Return a snapshot of the current public knowledge."""
+        """Trả về bản chụp tri thức công khai hiện tại."""
 
     def submit_verdict(self, cell: str, claimed: Verdict) -> MoveResult:
-        """Submit one logically justified verdict."""
+        """Gửi một kết luận đã được chứng minh bằng logic."""
 
 
 def _expect_object(value: Any, context: str) -> dict[str, Any]:
@@ -184,7 +184,7 @@ def _enum_value(enum_type: type[Enum], value: Any, context: str) -> Any:
 
 
 def region_from_dict(raw: Any, context: str = "region") -> Region:
-    """Parse a region object without applying board-size validation yet."""
+    """Phân tích đối tượng vùng trước bước kiểm tra theo kích thước bàn cờ."""
 
     data = _expect_object(raw, context)
     if "type" not in data:
@@ -238,7 +238,7 @@ def region_from_dict(raw: Any, context: str = "region") -> Region:
 
 
 def clue_from_dict(raw: Any, context: str = "clue") -> Clue:
-    """Parse one structured clue object."""
+    """Phân tích một đối tượng manh mối có cấu trúc."""
 
     data = _expect_object(raw, context)
     if "type" not in data:
@@ -295,7 +295,7 @@ def clue_from_dict(raw: Any, context: str = "clue") -> Clue:
 
 
 def puzzle_from_dict(raw: Any) -> Puzzle:
-    """Build and fully validate a puzzle from decoded JSON data."""
+    """Tạo và kiểm tra đầy đủ puzzle từ dữ liệu JSON đã giải mã."""
 
     data = _expect_object(raw, "puzzle")
     _check_keys(data, {"size", "cells"}, "puzzle")
@@ -361,7 +361,7 @@ def puzzle_from_dict(raw: Any) -> Puzzle:
 
 
 def load_puzzle(path: str | Path) -> Puzzle:
-    """Load and validate one UTF-8 JSON puzzle file."""
+    """Nạp và kiểm tra một file puzzle JSON mã hóa UTF-8."""
 
     source = Path(path)
     try:
@@ -374,7 +374,7 @@ def load_puzzle(path: str | Path) -> Puzzle:
 
 
 def region_to_dict(region: Region) -> dict[str, Any]:
-    """Convert a region dataclass to the required JSON shape."""
+    """Chuyển dataclass vùng sang cấu trúc JSON quy định."""
 
     if region.type is RegionType.ROW:
         return {"type": region.type.value, "index": region.index}
@@ -393,7 +393,7 @@ def region_to_dict(region: Region) -> dict[str, Any]:
 
 
 def clue_to_dict(clue: Clue) -> dict[str, Any]:
-    """Convert a clue dataclass to the required JSON shape."""
+    """Chuyển dataclass manh mối sang cấu trúc JSON quy định."""
 
     data: dict[str, Any] = {"id": clue.id, "type": clue.type.value}
     if clue.type is ClueType.FACT:
@@ -422,7 +422,7 @@ def clue_to_dict(clue: Clue) -> dict[str, Any]:
 
 
 def puzzle_to_dict(puzzle: Puzzle) -> dict[str, Any]:
-    """Convert a complete puzzle to the exact JSON schema."""
+    """Chuyển puzzle đầy đủ sang đúng schema JSON."""
 
     return {
         "size": puzzle.size,
@@ -441,7 +441,7 @@ def puzzle_to_dict(puzzle: Puzzle) -> dict[str, Any]:
 
 
 def save_puzzle(puzzle: Puzzle, path: str | Path) -> None:
-    """Validate and save a puzzle as deterministic UTF-8 JSON."""
+    """Kiểm tra và lưu puzzle thành JSON UTF-8 có thứ tự xác định."""
 
     validated = puzzle_from_dict(puzzle_to_dict(puzzle))
     target = Path(path)

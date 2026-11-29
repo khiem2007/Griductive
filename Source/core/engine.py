@@ -1,4 +1,4 @@
-"""State-owning game engine for manual and future proof-based play."""
+"""Bộ máy quản lý trạng thái ván chơi và kiểm chứng kết luận qua trọng tài."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from core.models import (
 
 
 class GameEngine:
-    """Own private puzzle data and expose only the current public state."""
+    """Sở hữu dữ liệu riêng của puzzle và cung cấp trạng thái công khai hiện tại."""
 
     def __init__(
         self, puzzle: Puzzle | None = None, referee: Referee | None = None
@@ -26,18 +26,18 @@ class GameEngine:
 
     @property
     def has_referee(self) -> bool:
-        """Return whether proof-based verdict checking is installed."""
+        """Cho biết đã gắn trọng tài kiểm chứng suy luận hay chưa."""
 
         return self._referee is not None
 
     @property
     def has_puzzle(self) -> bool:
-        """Return whether a puzzle is currently loaded."""
+        """Cho biết hiện có puzzle được nạp hay chưa."""
 
         return self._puzzle is not None
 
     def get_public_state(self) -> PublicState:
-        """Return names, jobs, and only the statuses and clues already revealed."""
+        """Trả về tên, nghề nghiệp cùng trạng thái và manh mối của các thẻ đã mở."""
 
         if self._puzzle is None:
             return PublicState(size=0, names={}, jobs={}, revealed={})
@@ -54,7 +54,7 @@ class GameEngine:
         )
 
     def submit_verdict(self, cell: str, claimed: Verdict) -> MoveResult:
-        """Submit a claim to an injected proof-based referee."""
+        """Gửi phán đoán đến trọng tài kiểm chứng suy luận đã được gắn."""
 
         if not self.has_referee:
             raise RuntimeError("proof-based verdict checking requires an injected referee")
@@ -74,17 +74,17 @@ class GameEngine:
         return result
 
     def restart(self) -> None:
-        """Restore the loaded puzzle's initially revealed cards."""
+        """Khôi phục tập thẻ mở ban đầu của puzzle đang được nạp."""
 
         self._reset_revealed()
 
     def is_solved(self) -> bool:
-        """Return whether every card in the loaded puzzle is face-up."""
+        """Cho biết mọi thẻ của puzzle đang được nạp đã mở hay chưa."""
 
         return self._puzzle is not None and len(self._revealed) == len(self._puzzle.cells)
 
     def load(self, puzzle: Puzzle) -> None:
-        """Replace the current puzzle after the caller has validated it."""
+        """Thay puzzle hiện tại sau khi bên gọi đã kiểm tra tính hợp lệ."""
 
         self._puzzle = puzzle
         self._reset_revealed()

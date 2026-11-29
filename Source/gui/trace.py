@@ -1,4 +1,4 @@
-"""Capture actual solver queries and accepted deductions for the trace viewer."""
+"""Ghi truy vấn thực tế và suy luận được chấp nhận để hiển thị truy vết."""
 
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
@@ -8,7 +8,7 @@ from solver.agent import LogicAgent, SatQuery, TraceStep
 
 
 class TracedAgent(LogicAgent):
-    """Collect SAT query records from the existing classification implementation."""
+    """Thu thập bản ghi truy vấn SAT từ quá trình phân loại."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -24,7 +24,7 @@ class TracedAgent(LogicAgent):
 
 @dataclass(frozen=True)
 class TraceEntry:
-    """An accepted move, its public premises, actual queries, and revealed clue."""
+    """Nước đi được chấp nhận cùng tiền đề công khai, truy vấn và manh mối mới mở."""
 
     deduction: TraceStep
     source: str

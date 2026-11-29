@@ -1,4 +1,4 @@
-"""Pygame interface for proof-based Griductive play."""
+"""Giao diện Pygame cho trò chơi Griductive kiểm chứng bằng suy luận."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ LevelListCallback = Callable[[], tuple[str, ...]]
 
 @dataclass(frozen=True)
 class Theme:
-    """Immutable colors for one interface appearance."""
+    """Bộ màu bất biến của một chế độ giao diện."""
 
     background: Color
     panel: Color
@@ -86,27 +86,27 @@ _AUTO_STEP_INTERVAL = 0.25
 
 
 class ProofGame(Protocol):
-    """Game operations used by the GUI without exposing private puzzle data."""
+    """Các thao tác trò chơi dành cho giao diện qua dữ liệu công khai."""
 
     @property
     def has_referee(self) -> bool:
-        """Return whether proof-based checking is installed."""
+        """Cho biết đã gắn bộ kiểm chứng suy luận hay chưa."""
 
     def get_public_state(self) -> PublicState:
-        """Return current public knowledge."""
+        """Trả về tri thức công khai hiện tại."""
 
     def submit_verdict(self, cell: str, claimed: Verdict) -> MoveResult:
-        """Submit a proof-based verdict when a referee exists."""
+        """Gửi kết luận để kiểm chứng suy luận khi có trọng tài."""
 
     def restart(self) -> None:
-        """Restore initially revealed cards."""
+        """Khôi phục tập thẻ mở ban đầu."""
 
     def is_solved(self) -> bool:
-        """Return whether every card is revealed."""
+        """Cho biết mọi thẻ đã được mở hay chưa."""
 
 
 class GriductiveApp:
-    """Draw the board and submit verdicts for proof-based checking."""
+    """Vẽ bàn cờ và gửi phán đoán để kiểm chứng bằng suy luận."""
 
     def __init__(
         self,
@@ -145,7 +145,7 @@ class GriductiveApp:
         self._card_rects: dict[str, pygame.Rect] = {}
         self._buttons: dict[str, pygame.Rect] = {}
         self._popup_scroll = 0
-        # Prefer fonts with Vietnamese glyphs; Arial may resolve to Arial Narrow.
+        # Ưu tiên phông hỗ trợ tiếng Việt, Arial có thể được ánh xạ thành Arial Narrow.
         font_names = ("tahoma", "dejavusans", "liberationsans", "arial")
         self._title_font = pygame.font.SysFont(font_names, 28, bold=True)
         self._heading_font = pygame.font.SysFont(font_names, 20, bold=True)
@@ -168,42 +168,42 @@ class GriductiveApp:
 
     @property
     def choosing_level(self) -> bool:
-        """Return whether the level selector is visible."""
+        """Cho biết màn hình chọn màn có đang hiển thị hay không."""
 
         return self._choosing_level
 
     @property
     def level_names(self) -> tuple[str, ...]:
-        """Return discovered display names without private puzzle data."""
+        """Trả về tên hiển thị của các màn đã tìm thấy từ danh sách file."""
 
         return self._level_names
 
     @property
     def current_level_name(self) -> str | None:
-        """Return the name of the successfully loaded level."""
+        """Trả về tên màn đã được nạp thành công."""
 
         return self._current_level_name
 
     @property
     def selected_cell(self) -> str | None:
-        """Return the currently selected face-down cell."""
+        """Trả về ô đang úp được chọn hiện tại."""
 
         return self._selected_cell
 
     @property
     def highlighted_cells(self) -> frozenset[str]:
-        """Return cells highlighted by the active revealed clue."""
+        """Trả về các ô được tô sáng theo manh mối đang xem."""
 
         return frozenset(self._highlighted_cells)
 
     @property
     def message(self) -> str:
-        """Return the latest user-facing feedback message."""
+        """Trả về thông báo phản hồi mới nhất dành cho người dùng."""
 
         return self._message
 
     def run(self, max_frames: int | None = None) -> None:
-        """Run the event loop; max_frames is available for headless smoke tests."""
+        """Chạy vòng lặp sự kiện, dùng max_frames để giới hạn kiểm tra giao diện headless."""
 
         self._running = True
         frames = 0
@@ -224,7 +224,7 @@ class GriductiveApp:
             pygame.quit()
 
     def handle_event(self, event: pygame.event.Event) -> None:
-        """Handle one Pygame event."""
+        """Xử lý một sự kiện Pygame."""
 
         if event.type == pygame.QUIT:
             self._running = False
@@ -273,7 +273,7 @@ class GriductiveApp:
             self._handle_click(event.pos)
 
     def draw(self) -> None:
-        """Draw the complete current interface."""
+        """Vẽ toàn bộ giao diện hiện tại."""
 
         self._screen.fill(self._colors.background)
         if self._choosing_level:
@@ -298,7 +298,7 @@ class GriductiveApp:
         self._draw_theme_button()
 
     def toggle_theme(self) -> None:
-        """Switch appearance for this app while preserving the active session."""
+        """Chuyển chế độ hiển thị và giữ phiên chơi hiện tại."""
 
         previous = self._colors
         self._colors = _LIGHT_THEME if previous is _DARK_THEME else _DARK_THEME
@@ -325,7 +325,7 @@ class GriductiveApp:
         self._screen.blit(text, text.get_rect(center=rect.center))
 
     def show_level_selector(self) -> None:
-        """Rescan available names while retaining the current game in memory."""
+        """Quét lại danh sách màn và giữ ván hiện tại trong bộ nhớ."""
 
         self._choosing_level = True
         self._trace_open = False
@@ -337,14 +337,14 @@ class GriductiveApp:
         self._refresh_levels()
 
     def select_level(self, name: str) -> None:
-        """Select a catalog name without reading its JSON file."""
+        """Chọn tên màn trong danh sách, nội dung JSON được đọc khi nạp."""
 
         if name not in self._level_names:
             raise ValueError("unknown level name")
         self._selected_level = name
 
     def play_selected_level(self) -> bool:
-        """Load the selected level lazily and keep the old game on failure."""
+        """Nạp màn đã chọn khi được yêu cầu và giữ ván cũ nếu thất bại."""
 
         name = self._selected_level
         if name is None or self._load_level is None:
@@ -385,7 +385,7 @@ class GriductiveApp:
             self._set_message("Không đọc được danh sách màn trong puzzles/.", self._colors.error)
 
     def _level_list_rect(self) -> pygame.Rect:
-        """Reserve a separate area above pagination and action controls."""
+        """Dành vùng hiển thị phía trên các nút chuyển trang và thao tác."""
 
         width, height = self._screen.get_size()
         return pygame.Rect(40, 110, width - 80, max(0, height - 260))
@@ -419,7 +419,7 @@ class GriductiveApp:
             return
 
     def select_cell(self, cell_id: str) -> None:
-        """Select a face-down card or activate a revealed clue."""
+        """Chọn thẻ úp hoặc kích hoạt manh mối của thẻ đã mở."""
 
         state = self._game.get_public_state()
         if cell_id not in state.names:
@@ -444,7 +444,7 @@ class GriductiveApp:
             self._set_message("", self._colors.muted)
 
     def clear_clue_selection(self) -> None:
-        """Clear clue highlighting without changing the game or revealing cards."""
+        """Xóa vùng tô sáng của manh mối và giữ trạng thái bàn cờ."""
 
         self._active_clue_cell = None
         self._highlighted_cells.clear()
@@ -454,7 +454,7 @@ class GriductiveApp:
         return "vàng" if self._colors is _DARK_THEME else "tím"
 
     def submit_selected(self, claimed: Verdict) -> MoveResult | None:
-        """Submit the selected claim using proof-based checking."""
+        """Gửi phán đoán đang chọn để kiểm chứng bằng suy luận."""
 
         if self._selected_cell is None:
             self._set_message("Select a face-down card first.", self._colors.error)
@@ -479,7 +479,7 @@ class GriductiveApp:
         return result
 
     def restart_game(self) -> None:
-        """Restart the loaded puzzle and clear UI selection state."""
+        """Chơi lại puzzle đang nạp và xóa trạng thái lựa chọn trên giao diện."""
 
         self._game.restart()
         self._selected_cell = None
@@ -492,13 +492,13 @@ class GriductiveApp:
         self._set_message("Puzzle restarted.", self._colors.muted)
 
     def _open_proof_game(self) -> None:
-        """Attach the existing logic agent while preserving launcher load callbacks."""
+        """Gắn tác tử logic và giữ các hàm nạp màn do điểm khởi động cung cấp."""
 
         self._game = self._loaded_game
         if isinstance(self._loaded_game, GameEngine) and not self._loaded_game.has_referee:
             self._agent = TracedAgent()
-            # Load callbacks still target the launcher's original engine.
-            # Transfer the puzzle directly between engines for proof-based play.
+            # Các hàm nạp màn vẫn thao tác trên bộ máy ban đầu của điểm khởi động.
+            # Chuyển puzzle sang bộ máy có trọng tài kiểm chứng suy luận.
             puzzle = (
                 self._loaded_game._require_puzzle()
                 if self._loaded_game.has_puzzle else None
@@ -585,7 +585,7 @@ class GriductiveApp:
     def _record_trace(
         self, before: PublicState, cell: str, verdict: Verdict, source: str
     ) -> None:
-        """Save an accepted deduction using public snapshots and captured queries."""
+        """Lưu bước suy luận được chấp nhận từ bản chụp công khai và truy vấn đã ghi."""
 
         _, clue = self._game.get_public_state().revealed[cell]
         queries = tuple(self._agent.queries) if isinstance(self._agent, TracedAgent) else ()
@@ -658,7 +658,7 @@ class GriductiveApp:
         lines: list[str] = []
         for paragraph in paragraphs:
             for line in self._wrap_text(paragraph, self._body_font, width):
-                # Long IDs must remain readable inside the scrollable viewport.
+                # Giữ ID dài đọc được trong vùng hiển thị có thể cuộn.
                 while self._body_font.size(line)[0] > width:
                     chunk = line
                     while self._body_font.size(chunk)[0] > width:
@@ -710,7 +710,7 @@ class GriductiveApp:
 
     @staticmethod
     def _verdict_feedback(cell_id: str, claimed: Verdict, result: MoveResult) -> str:
-        """Explain a public-knowledge judgment without consulting hidden cards."""
+        """Giải thích kết quả kiểm chứng dựa trên tri thức công khai."""
 
         messages = {
             MoveResult.CONTRADICTED: (
@@ -935,7 +935,7 @@ class GriductiveApp:
         padding: int,
         coordinate_height: int,
     ) -> None:
-        """Keep public character details compact above a centered clue area."""
+        """Hiển thị gọn thông tin nhân vật phía trên vùng manh mối căn giữa."""
 
         status, clue = state.revealed[cell_id]
         badge_font = self._tiny_font if rect.width >= 180 else self._badge_font
@@ -1106,7 +1106,7 @@ class GriductiveApp:
         title = self._heading_font.render(f"Thẻ {cell_id} — Chọn trạng thái", True, self._colors.text)
         self._screen.blit(title, (box.x + 24, box.y + 24))
 
-        # Unrevealed clues belong to the engine, so this view uses public data only.
+        # Manh mối chưa mở do bộ máy giữ riêng, giao diện chỉ dùng dữ liệu công khai.
         content = pygame.Rect(box.x + 24, box.y + 82, box.width - 48, box.height - 270)
         identity = f"{cell_id}|{state.names[cell_id]}|{state.jobs[cell_id]}"
         portrait = self._avatars.render(identity, min(120, content.height))
@@ -1168,7 +1168,7 @@ class GriductiveApp:
 
     @staticmethod
     def _wrap_text(text: str, font: pygame.font.Font, width: int) -> list[str]:
-        """Wrap each paragraph while preserving explicit line breaks."""
+        """Ngắt dòng từng đoạn và giữ các ký tự xuống dòng có sẵn."""
 
         lines: list[str] = []
         for paragraph in text.split("\n"):

@@ -1,4 +1,4 @@
-"""A deterministic, self-contained DPLL SAT solver."""
+"""Bộ giải SAT bằng DPLL tự cài đặt với quy tắc chọn xác định."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ Clause = list[int]
 
 @dataclass(frozen=True)
 class SolveStatistics:
-    """Counters collected during one DPLL search."""
+    """Các bộ đếm được thu thập trong một lần tìm kiếm DPLL."""
 
     decisions: int = 0
     propagations: int = 0
@@ -21,7 +21,7 @@ class SolveStatistics:
 
 @dataclass(frozen=True)
 class SolveResult:
-    """The SAT status, complete model, timeout flag, and search statistics."""
+    """Trạng thái SAT, mô hình đầy đủ, cờ quá hạn và thống kê tìm kiếm."""
 
     satisfiable: bool | None
     model: dict[int, bool] | None
@@ -30,11 +30,11 @@ class SolveResult:
 
 
 class _DeadlineExceeded(Exception):
-    """Internal control-flow signal used to stop every recursive branch."""
+    """Tín hiệu điều khiển nội bộ để dừng mọi nhánh đệ quy."""
 
 
 class _DPLLSolver:
-    """Mutable state and recursive operations for one DPLL invocation."""
+    """Trạng thái có thể thay đổi và các thao tác đệ quy của một lần gọi DPLL."""
 
     def __init__(
         self,
@@ -43,15 +43,15 @@ class _DPLLSolver:
         deadline: float | None,
         started_at: float,
     ) -> None:
-        self.clauses = clauses # Lưu công thức CNF đã được chuẩn hóa
-        self.num_vars = num_vars # Số lượng các biến 
-        self.deadline = deadline # Mốc thời gian mà solver phải chạy
-        self.started_at = started_at # Thời điểm bắt đầu gọi solver
-        self.assignment = [-1] * (num_vars + 1) # Giá trị gán cho các biến theo chuẩn DIMACS, vị trí 0 không được sử dụng để đơn giản hơn
-        self.trail: list[int] = [] # Lưu thứ tự các biến được gán để phục vụ backtracking 
-        self.decisions = 0 # Đếm số lần DPLL phải tự chọn 1 biến để rẽ nhánh
-        self.propagations = 0 # Đếm số phép gán được suy ra từ unit clause hiện tại
-        self.backtracks = 0 # Đếm số nhánh đã thử và thất bại
+        self.clauses = clauses # Lưu công thức CNF đã được chuẩn hóa.
+        self.num_vars = num_vars # Số lượng biến.
+        self.deadline = deadline # Mốc thời hạn bộ giải phải hoàn tất.
+        self.started_at = started_at # Thời điểm bắt đầu gọi bộ giải.
+        self.assignment = [-1] * (num_vars + 1) # Phép gán theo chỉ số DIMACS, bỏ vị trí 0 để đồng nhất với số thứ tự biến.
+        self.trail: list[int] = [] # Lưu thứ tự các biến đã gán để phục vụ quay lui.
+        self.decisions = 0 # Đếm số lần DPLL chọn biến để phân nhánh.
+        self.propagations = 0 # Đếm số phép gán suy ra từ mệnh đề đơn vị.
+        self.backtracks = 0 # Đếm số nhánh đã thử và thất bại.
 
     def result(
         self,
@@ -60,7 +60,7 @@ class _DPLLSolver:
         model: dict[int, bool] | None = None,
         timed_out: bool = False,
     ) -> SolveResult:
-        """Build a result using the current counters and elapsed runtime."""
+        """Tạo kết quả từ các bộ đếm hiện tại và thời gian đã chạy."""
 
         return SolveResult(
             satisfiable=satisfiable,
@@ -75,20 +75,20 @@ class _DPLLSolver:
         )
 
     def deadline_check(self) -> None:
-        """Stop the complete recursive search once its deadline expires."""
+        """Dừng toàn bộ tìm kiếm đệ quy khi hết thời hạn."""
 
         if self.deadline is not None and time.monotonic() >= self.deadline:
             raise _DeadlineExceeded
 
     def undo(self, mark: int) -> None:
-        """Restore assignments made after a recorded trail position."""
+        """Hoàn tác các phép gán sau vị trí đã ghi trong lịch sử."""
 
         while len(self.trail) > mark:
             variable = self.trail.pop()
             self.assignment[variable] = -1
 
     def assign_literal(self, literal: int) -> bool:
-        """Assign a literal, returning False only for an opposing assignment."""
+        """Gán một literal, trả về False khi xung đột với phép gán hiện có."""
 
         variable = abs(literal)
         value = 1 if literal > 0 else 0
@@ -100,7 +100,7 @@ class _DPLLSolver:
         return current == value
 
     def propagate_units(self) -> bool:
-        """Repeatedly scan all clauses until stable or a conflict appears."""
+        """Quét lặp các mệnh đề đến khi ổn định hoặc xuất hiện xung đột."""
 
         while True:
             self.deadline_check()
@@ -121,7 +121,7 @@ class _DPLLSolver:
                 return True
 
     def choose_variable(self) -> int | None:
-        """Choose the smallest unassigned variable in an unsatisfied clause."""
+        """Chọn biến chưa gán có chỉ số nhỏ nhất trong mệnh đề chưa thỏa."""
 
         candidate: int | None = None
         for clause in self.clauses:
@@ -137,7 +137,7 @@ class _DPLLSolver:
         return candidate
 
     def search(self) -> bool:
-        """Run recursive DPLL, trying True before False at each decision."""
+        """Chạy DPLL đệ quy, thử True trước False tại mỗi lần phân nhánh."""
 
         self.deadline_check()
         level_mark = len(self.trail)
@@ -164,7 +164,7 @@ class _DPLLSolver:
         return False
 
     def build_model(self) -> dict[int, bool]:
-        """Return a complete model, assigning False to every free variable."""
+        """Trả về mô hình đầy đủ, gán False cho các biến còn tự do."""
 
         return {
             variable: self.assignment[variable] == 1
@@ -174,13 +174,13 @@ class _DPLLSolver:
         }
 
     def _is_true(self, literal: int) -> bool:
-        """Return whether a literal is true under the partial assignment."""
+        """Cho biết literal có đúng dưới phép gán bộ phận hiện tại hay không."""
 
         value = self.assignment[abs(literal)]
         return (literal > 0 and value == 1) or (literal < 0 and value == 0)
 
     def _analyze_clause(self, clause: tuple[int, ...]) -> tuple[bool, int, int]:
-        """Return satisfied flag, free-literal count, and last free literal."""
+        """Trả về cờ đã thỏa, số literal tự do và literal tự do cuối cùng."""
 
         unassigned_count = 0
         unit_literal = 0
@@ -199,11 +199,11 @@ def solve(
     assumptions: Iterable[int] = (),
     deadline: float | None = None,
 ) -> SolveResult:
-    """Solve a DIMACS-style CNF formula with deterministic DPLL.
+    """Giải công thức CNF theo dạng DIMACS bằng DPLL xác định.
 
-    Variables are numbered from 1 through ``num_vars``. Positive literals mean
-    True and negative literals mean False. ``deadline`` is an absolute
-    ``time.monotonic()`` timestamp. A timeout never reports SAT or UNSAT.
+    Các biến được đánh số từ 1 đến ``num_vars``. Literal dương biểu thị True,
+    literal âm biểu thị False. ``deadline`` là mốc tuyệt đối theo
+    ``time.monotonic()``. Khi quá hạn, kết quả chưa xác định SAT hay UNSAT.
     """
 
     started_at = time.monotonic()
@@ -241,7 +241,7 @@ def solve(
 def _normalize_clauses(
     clauses: Sequence[Clause], num_vars: int
 ) -> tuple[tuple[int, ...], ...]:
-    """Validate clauses, remove duplicate literals, and discard tautologies."""
+    """Kiểm tra các mệnh đề, loại literal trùng và bỏ mệnh đề hằng đúng."""
 
     normalized: list[tuple[int, ...]] = []
     for clause_index, clause in enumerate(clauses):
@@ -265,7 +265,7 @@ def _normalize_clauses(
 def _validate_assumptions(
     assumptions: Iterable[int], num_vars: int
 ) -> tuple[int, ...]:
-    """Materialize and validate temporary assumption literals."""
+    """Chuyển các literal giả định tạm thời thành danh sách và kiểm tra hợp lệ."""
 
     try:
         materialized = tuple(assumptions)

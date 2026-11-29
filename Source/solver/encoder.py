@@ -1,4 +1,4 @@
-"""Deterministic CNF encoding of public Griductive knowledge."""
+"""Mã hóa CNF xác định cho tri thức công khai của Griductive."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ Clause = list[int]
 
 @dataclass(frozen=True)
 class EncoderStatistics:
-    """Variable and clause counts for an encoded knowledge base."""
+    """Số biến và số mệnh đề của cơ sở tri thức đã mã hóa."""
 
     primary_vars: int
     aux_vars: int
@@ -27,7 +27,7 @@ class EncoderStatistics:
 
 @dataclass(frozen=True)
 class KnowledgeBase:
-    """Immutable CNF and metadata returned by the encoder."""
+    """CNF bất biến và siêu dữ liệu do bộ mã hóa trả về."""
 
     clauses: tuple[tuple[int, ...], ...]
     num_vars: int
@@ -35,10 +35,10 @@ class KnowledgeBase:
 
 
 class Encoder:
-    """Encode clues with row-major primary variables and fresh auxiliaries.
+    """Mã hóa manh mối với biến chính theo thứ tự hàng và biến phụ mới.
 
-    A positive primary literal means CRIMINAL. Reuse one encoder when combining
-    clues so that their auxiliary variables cannot collide.
+    Literal chính dương biểu thị CRIMINAL. Dùng chung một bộ mã hóa khi
+    kết hợp các manh mối để ID biến phụ được cấp riêng biệt.
     """
 
     def __init__(self, size: int) -> None:
@@ -47,13 +47,13 @@ class Encoder:
         self.num_vars = size * size
 
     def var_of(self, cell_id: str) -> int:
-        """Map a valid cell ID to its one-based row-major primary variable."""
+        """Ánh xạ ID ô hợp lệ sang biến chính bắt đầu từ 1 theo thứ tự hàng."""
 
         row, col = cell_coordinates(cell_id, self.size)
         return row * self.size + col + 1
 
     def cell_of(self, variable: int) -> str:
-        """Map a primary variable to its row-major cell ID."""
+        """Ánh xạ biến chính về ID ô theo thứ tự hàng."""
 
         if not isinstance(variable, int) or isinstance(variable, bool):
             raise ValueError("variable must be an integer")
@@ -63,12 +63,12 @@ class Encoder:
         return ids[variable - 1]
 
     def encode_clue(self, clue: Clue) -> list[Clause]:
-        """Encode fact, binary, comparison, parity, and counting clues as CNF."""
+        """Mã hóa manh mối sự kiện, nhị phân, so sánh, chẵn lẻ và đếm thành CNF."""
 
         validate_clue(clue, self.size)
         clauses: list[Clause] = []
         if clue.type is ClueType.FACT:
-            # A fact fixes a cell's status with a unit clause.
+            # Manh mối FACT cố định trạng thái ô bằng mệnh đề đơn vị.
             assert clue.cell is not None
             variable = self.var_of(clue.cell)
             if clue.status is Verdict.CRIMINAL:
@@ -76,7 +76,7 @@ class Encoder:
             else:
                 return [[-variable]]
         elif clue.type in {ClueType.SAME, ClueType.DIFFERENT}:
-            # SAME requires equal truth values; DIFFERENT requires opposite values.
+            # SAME yêu cầu cùng giá trị chân lý, DIFFERENT yêu cầu giá trị đối nhau.
             a, b = (self.var_of(cell) for cell in clue.cells)
             if clue.type is ClueType.SAME:
                 return [[-a, b], [a, -b]]
@@ -87,8 +87,8 @@ class Encoder:
             assert clue.left is not None and clue.right is not None
             left = set(resolve_region(clue.left, self.size))
             right = set(resolve_region(clue.right, self.size))
-            # Shared cells cancel. Negating right-only cells turns the
-            # difference of two counts into one ordinary cardinality bound.
+            # Các ô chung triệt tiêu nhau. Phủ định các ô chỉ thuộc vùng bên phải
+            # chuyển hiệu hai số đếm thành một ràng buộc đếm thông thường.
             literals = [self.var_of(c) for c in cell_ids(self.size) if c in left - right]
             literals += [-self.var_of(c) for c in cell_ids(self.size) if c in right - left]
             target = len(right - left)
@@ -97,7 +97,7 @@ class Encoder:
             assert clue.region is not None
             literals = [self.var_of(c) for c in resolve_region(clue.region, self.size)]
             if clue.type is ClueType.PARITY:
-                # XOR is true for an odd count and false for an even count.
+                # XOR đúng khi số lượng là lẻ và sai khi số lượng là chẵn.
                 parity: int | bool = False
                 for literal in literals:
                     parity = self._gate("xor", parity, literal, clauses)
@@ -114,7 +114,7 @@ class Encoder:
                 ClueType.AT_MOST: "<=",
             }[clue.type]
 
-        # Build unary counts: thresholds[j] means at least j + 1 true literals.
+        # Tạo bộ đếm đơn phân, thresholds[j] biểu thị có ít nhất j + 1 literal đúng.
         thresholds: list[int | bool] = []
         for literal in literals:
             current: list[int | bool] = []
@@ -162,7 +162,7 @@ class Encoder:
 
     @staticmethod
     def _add(clauses: list[Clause], literals: list[int | bool]) -> None:
-        """Skip true clauses and remove false constants before appending."""
+        """Bỏ mệnh đề hằng đúng và loại hằng sai trước khi thêm."""
 
         if any(literal is True for literal in literals):
             return
@@ -173,9 +173,9 @@ class Encoder:
     def _gate(
         self, op: str, a: int | bool, b: int | bool, clauses: list[Clause]
     ) -> int | bool:
-        """Encode an equivalence, rather than just a one-way implication."""
+        """Mã hóa quan hệ tương đương hai chiều."""
 
-        # Simplify gates with Boolean constants before allocating variables.
+        # Rút gọn cổng chứa hằng Boolean trước khi cấp biến.
         if op == "and":
             if a is False or b is False:
                 return False
@@ -202,7 +202,7 @@ class Encoder:
                 else:
                     return a
 
-        # Represent the gate's output with a fresh auxiliary variable.
+        # Biểu diễn đầu ra của cổng bằng một biến phụ mới.
         self.num_vars += 1
         output = self.num_vars
         for av in (False, True):
@@ -229,7 +229,7 @@ class Encoder:
         return output
 
     def knowledge_base(self, clauses: list[Clause]) -> KnowledgeBase:
-        """Freeze clauses together with this encoder's variable statistics."""
+        """Đóng gói các mệnh đề bất biến cùng thống kê biến của bộ mã hóa."""
 
         primary = self.size * self.size
         return KnowledgeBase(
@@ -240,12 +240,12 @@ class Encoder:
 
 
 def build_kb(state: PublicState) -> KnowledgeBase:
-    """Encode revealed statuses and clues; hidden information is unavailable."""
+    """Mã hóa trạng thái và manh mối của các thẻ đã mở."""
 
     encoder = Encoder(state.size)
     clauses: list[Clause] = []
     for cell in cell_ids(state.size):
-        # Only revealed cells contribute public facts and clues.
+        # Chỉ các ô đã mở đóng góp trạng thái và manh mối công khai.
         if cell not in state.revealed:
             continue
         status, clue = state.revealed[cell]

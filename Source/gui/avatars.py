@@ -1,4 +1,4 @@
-"""Decorative portraits derived only from public character information."""
+"""Chân dung trang trí được tạo từ thông tin nhân vật công khai."""
 
 from __future__ import annotations
 
@@ -8,13 +8,13 @@ import pygame
 
 
 class AvatarRenderer:
-    """Draw consistent illustrated characters without external image assets."""
+    """Vẽ nhân vật minh họa nhất quán bằng các hình cơ bản."""
 
     def __init__(self) -> None:
         self._cache: dict[tuple[str, int], pygame.Surface] = {}
 
     def render(self, identity: str, size: int) -> pygame.Surface:
-        """Return a portrait whose appearance is independent of hidden answers."""
+        """Trả về chân dung có hình thức độc lập với đáp án ẩn."""
 
         key = (identity, size)
         if key in self._cache:
@@ -51,7 +51,7 @@ class AvatarRenderer:
         if long_hair:
             for ear_x in (45, 114):
                 pygame.draw.circle(canvas, (248, 200, 87), (ear_x, 88), 3)
-        # Crop the shoulders to the round backdrop before scaling with antialiasing.
+        # Cắt phần vai theo nền tròn trước khi đổi kích thước có khử răng cưa.
         mask = pygame.Surface((160, 160), pygame.SRCALPHA)
         pygame.draw.circle(mask, (255, 255, 255, 255), (80, 80), 79)
         canvas.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
